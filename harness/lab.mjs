@@ -1,0 +1,23 @@
+export default async (t) => {
+  const v = (e) => t.js(`(()=>{const v=document.querySelector('[style*="700px"] video');if(!v)return 0;return ${e}})()`); const state = () => t.js(`document.querySelector('[style*="700px"] .player')?.dataset.state`);
+  const until = async (name, test, ms = 6000) => { const t0 = Date.now(); let ok; while (!(ok = await test()) && Date.now() - t0 < ms) await t.sleep(60); t.check(name, !!ok, `${Date.now() - t0} ms`); };
+  await t.size(1440, 900); await t.go(); await t.click('[data-screen=lab]');
+  await until('file plays', async () => (await v('v.currentTime')) > 0.1); const length = await v('v.duration');
+  t.check('length known', Math.abs(await t.js(`Number(document.querySelector('[style*="700px"] .player-line input').max)`) - length) < 0.01, length);
+  await t.click('[style*="700px"] .player-menu .player-word'); await t.sleep(200); await t.click('[style*="700px"] .player-choices button:nth-child(2)'); await t.sleep(200); t.check('half speed', await v('v.playbackRate') === 0.5);
+  await t.js(`document.activeElement.blur()`); await t.key(' ', 'Space', 32); await t.sleep(200); t.check('space pauses', await v('v.paused'));
+  const box = await t.js(`(()=>{const r=document.querySelector('[style*="700px"] .player-line input').getBoundingClientRect();return [r.x,r.y+r.height/2,r.width]})()`);
+  const mouse = (type, f) => t.send('Input.dispatchMouseEvent', { type, x: box[0] + box[2] * f, y: box[1], button: 'left', buttons: 1, clickCount: 1 });
+  await mouse('mousePressed', 0.3); await mouse('mouseMoved', 0.5); await mouse('mouseMoved', 0.7); await t.sleep(200); await t.shot('p-file'); await mouse('mouseReleased', 0.7); await t.sleep(400);
+  t.check('scrubbing', Math.abs(await v('v.currentTime') / length - 0.7) < 0.05, await v('v.currentTime')); t.check('still paused', await v('v.paused'));
+  await t.js(`document.activeElement.blur()`); await t.key('ArrowLeft'); await t.sleep(300); t.check('arrow goes back', await v('v.currentTime') < 0.3 && await v('v.seekable.length') === 1, await v('v.currentTime'));
+  await t.key('k'); await t.sleep(200); await until('ends', async () => (await state()) === 'ended', 20000); await t.key('k'); await until('plays again', async () => (await state()) === 'playing' && (await v('v.currentTime')) < 1.5);
+  await t.click('#lab-sd'); await until('SD plays', async () => (await state()) === 'playing' && (await v('v.currentTime')) > 0.4);
+  const clock = async () => Number((await t.js(`document.getElementById('lab-out').textContent`)).match(/Some\((\d+)/)?.[1]); await t.sleep(400);
+  const c = await clock(); t.check('clock of the recording', c > 1.7e12 && c < 1.7e12 + 5000, c - 1.7e12); t.check('no speed or talk on SD', await t.js(`!document.querySelector('[style*="700px"] .player-talk,[style*="700px"] .player-menu')`)); await t.hover('[style*="700px"] .player'); await t.sleep(300); await t.shot('p-sd');
+  await mouse('mousePressed', 0.75); await mouse('mouseReleased', 0.75); await t.sleep(300); await until('seeking opens again', async () => (await state()) === 'playing');
+  const log = await t.js(`__mock.live.log`); t.check('at the right moment', Math.abs(log.filter((l) => l[0] === 'open').at(-1)[2] - (1.7e12 + 1.8e6)) < 60000, JSON.stringify(log)); t.check('only one playback open', await t.js(`__mock.live.open.size`) === 1);
+  await t.js(`__mock.live.end = 2500`); await until('SD end', async () => (await state()) === 'ended', 9000);
+  await t.click('#lab-broken'); await until('broken file explained', async () => (await state()) === 'failed'); await t.click('#lab-none'); await t.sleep(200); t.check('empty', await state() === 'idle');
+  await t.click('#nav-all'); await t.sleep(600); t.check('everything closed', await t.js(`__mock.live.open.size`) === 0);
+};

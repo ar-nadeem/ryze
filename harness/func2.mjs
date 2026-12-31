@@ -1,0 +1,25 @@
+export default async (t) => {
+  await t.size(1440, 900); await t.go(); await t.js('localStorage.clear()'); await t.go(); await t.sleep(600);
+  const dot = () => t.js(`[...document.querySelectorAll('#dots button')].findIndex(b=>b.hasAttribute('aria-current'))`);
+  await t.click('[data-mode="1"]'); await t.sleep(600);
+  for (let i = 0; i < 3; i++) { await t.click('#next'); await t.sleep(150); } await t.sleep(700);
+  t.check('three quick clicks, three pages', await dot() === 3, await dot());
+  await t.click('[data-mode="all"]'); await t.sleep(700); await t.click('.card:nth-child(1) .cover'); await t.sleep(700);
+  for (const i of [3, 4, 2, 6]) { await t.click(`#side-list .side-cam:nth-of-type(${i})`); await t.sleep(250); } await t.sleep(900);
+  t.check('last sidebar click wins', await t.js(`document.getElementById('d-name').textContent`) === 'Side alley', await t.js(`document.getElementById('d-name').textContent`));
+  t.check('only the last camera streams', await t.js(`[...__mock.live.open.values()].map(o=>o.mac).join()`) === '2CAA8E000055', await t.js(`[...__mock.live.open.values()].map(o=>o.mac).join()`));
+  await t.key('Escape', 'Escape', 27); await t.sleep(600);
+  await t.click('.card:nth-child(1) .cover'); await t.key('Escape', 'Escape', 27); await t.sleep(900);
+  t.check('open then instant Esc returns to grid', await t.js(`document.getElementById('detail-view').hidden`));
+  await t.js(`document.querySelector('.card:nth-child(2) .cover').focus()`); await t.js(`document.activeElement.click()`); await t.sleep(700);
+  t.check('focus on Back', await t.js(`document.activeElement.id`) === 'back', await t.js(`document.activeElement.outerHTML.slice(0,60)`));
+  await t.key('Escape', 'Escape', 27); await t.sleep(700);
+  t.check('focus back on the card', await t.js(`document.activeElement.ariaLabel`) === 'Open Driveway');
+  await t.click('.card:nth-child(1) .cover'); await t.sleep(700);
+  await t.js(`__mock.s.cameras.shift(); __mock.push()`); await t.sleep(500);
+  t.check('removed camera: grid shown, focus dropped', await t.js(`!document.getElementById('grid-view').hidden && __mock.live.open.size === 0`));
+  await t.js(`__mock.s.fetch_error='Wyze could not be reached'; __mock.push()`); await t.sleep(300);
+  await t.size(820, 560); await t.sleep(400); await t.click('.card .cover'); await t.sleep(900);
+  t.check('controls stay inside at minimum size', await t.js(`(()=>{const m=document.querySelector('.detail-main').getBoundingClientRect();return [...document.querySelectorAll('.controls > *')].every(e=>{const r=e.getBoundingClientRect();return r.left>=m.left&&r.right<=m.right+1&&r.bottom<=innerHeight})})()`));
+  await t.shot('n-small-detail');
+};

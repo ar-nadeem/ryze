@@ -1,0 +1,9 @@
+// Every screen in three looks and three sizes. PICK=a,b limits the screens; MOCK=setnote has better data for settings and notifications.
+const looks = [['dark', 'lamp'], ['light', 'lamp'], ['dark', 'rose']]; const sizes = [[820, 560], [1280, 800], [1920, 1080]];
+export default async (t) => {
+  const pick = process.env.PICK?.split(','); const look = ([theme, accent]) => t.js(`__mock.setSettings({ appearance: { theme: '${theme}', accent: '${accent}' } })`);
+  await t.size(1280, 800); await t.go(); await t.js('localStorage.clear()'); await t.go(); const ids = ['grid', 'camera', 'panel', ...await t.js(`[...document.querySelectorAll('.side-nav [data-screen]')].map(e=>e.dataset.screen)`)].filter((id) => !pick || pick.includes(id));
+  for (const id of ids) { await t.size(1280, 800); await t.sleep(200); if (id === 'grid') await t.click('#nav-all'); else if (id === 'camera' || id === 'panel') { await t.click('#side-list .side-cam'); await t.sleep(600); await t.click(`[data-panel=${id === 'panel' ? 'controls' : 'events'}]`); } else await t.click(`[data-screen="${id}"]`);
+    await t.sleep(1700); for (const [w, h] of sizes) { await t.size(w, h); for (const l of looks) { await look(l); await t.sleep(450); await t.shot(`t-${id}-${w}-${l[0]}-${l[1]}`);
+      const out = await t.js(`(()=>{const m=document.querySelector('.stage').getBoundingClientRect();return [...document.querySelectorAll('.stage *')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||!e.checkVisibility())return false;for(let p=e.parentElement;p&&!p.matches('.stage');p=p.parentElement)if(getComputedStyle(p).overflowX!=='visible')return false;return r.right>m.right+2||r.left<m.left-2}).slice(0,3).map(e=>e.className||e.tagName)})()`); if (out.length) t.check(`${id} ${w} stays inside`, false, JSON.stringify(out)); } } }
+};

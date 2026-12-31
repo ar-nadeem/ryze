@@ -1,0 +1,23 @@
+[package]
+name = "wyze-p2p"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "Talks to Wyze cameras directly over their local peer-to-peer protocol"
+
+[dependencies]
+aes = "0.9"
+cbc = "0.2"
+chacha20poly1305 = "0.11"
+getrandom = "0.4"
+hmac = "0.13"
+if-addrs = "0.16"
+p256 = { version = "0.14", default-features = false, features = ["ecdh"] }
+p384 = { version = "0.14", default-features = false, features = ["ecdh"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
+socket2 = "0.6"
+subtle = "2.6"
+x25519-dalek = { version = "3", default-features = false, features = ["static_secrets"] }

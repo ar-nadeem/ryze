@@ -1,0 +1,66 @@
+/* Shared parts that app.css has no style for. Colours only through tokens. */
+
+.ui-spinner { display: contents; }
+
+.ui-body { flex: 1; min-height: 0; overflow: hidden auto; margin: var(--s4) calc(var(--s5) * -1) 0; padding: 4px var(--s5) var(--s5); }
+.ui-panel { max-width: 760px; padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.ui-panel:first-child { border-top: 0; padding-top: 0; }
+.ui-panel > header { margin-bottom: var(--s2); }
+.ui-panel > header p, .ui-line p { color: var(--dim); font: var(--t-small); margin-top: 2px; }
+.ui-line { display: flex; align-items: center; gap: var(--s5); min-height: 52px; padding: var(--s2) 0; }
+.ui-line > div:first-child { flex: 1; min-width: 0; }
+.ui-line b { font: var(--t-label); }
+
+.ui-select { position: relative; display: inline-flex; align-items: center; }
+.ui-select select { appearance: none; height: 40px; min-width: 150px; max-width: 280px; padding: 0 36px 0 var(--s3); border: 0; border-radius: var(--r-ctl); background: var(--dusk-2); color: var(--text); font: var(--t-label); box-shadow: inset 0 0 0 1px var(--line); text-overflow: ellipsis; transition: background var(--quick), box-shadow 180ms, opacity var(--quick); }
+.ui-select select:hover { background: var(--dusk-3); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ui-select select:disabled { opacity: .4; pointer-events: none; }
+.ui-select option { background: var(--dusk-2); color: var(--text); }
+.ui-select .i { position: absolute; right: 12px; width: 14px; height: 14px; color: var(--dim); pointer-events: none; }
+
+.ui-slider { appearance: none; width: 180px; height: 20px; background: none; border-radius: 10px; transition: opacity var(--quick); }
+.ui-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--lamp) var(--filled, 0%), var(--slider-rest, var(--dusk-3)) var(--filled, 0%)); }
+.ui-slider::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--slider-thumb, var(--text)); box-shadow: 0 2px 8px rgb(4 6 16 / .5); transition: scale 420ms var(--spring); }
+.ui-slider:hover::-webkit-slider-thumb { scale: 1.12; }
+.ui-slider:active::-webkit-slider-thumb { scale: .94; }
+.ui-slider:disabled { opacity: .4; pointer-events: none; }
+
+/* app.css only opens a stepper inside a running auto-cycle. */
+.ui-line .stepper { width: 96px; opacity: 1; visibility: visible; overflow: visible; }
+
+.ui-skeleton { position: relative; overflow: hidden; border-radius: var(--r-ctl); background: var(--well); }
+
+/* Local network only: always there, quiet when off. */
+/* The gap is what makes the words fit. */
+.nav.offline { gap: 9px; }
+.nav.offline span { margin-left: 3px; }
+.nav.offline i { width: 28px; height: 16px; border-radius: 8px; background: var(--dusk-3); position: relative; flex: none; transition: background 220ms; }
+.nav.offline i::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 12px; border-radius: 6px; background: var(--dim); transition: translate 420ms var(--spring), background 220ms; }
+.nav.offline[aria-checked=true] { color: var(--text); }
+.nav.offline[aria-checked=true] .i { color: var(--lamp); }
+.nav.offline[aria-checked=true] i { background: var(--lamp); }
+.nav.offline[aria-checked=true] i::after { translate: 12px; background: var(--lamp-ink); }
+@media (max-width: 1040px) { .nav.offline i { display: none; } }
+
+/* A count next to a sidebar entry. */
+.ui-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--dusk-3); color: var(--lamp-hi); font: 600 11.5px/1 var(--body); font-variant-numeric: tabular-nums; }
+@media (max-width: 1040px) { .nav > .ui-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; } }
+
+.scene-art { display: contents; }
+
+/* The same as Windows asking for less motion, but from the app's settings. */
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+
+/* Beside the open camera. */
+.ui-side { display: flex; flex-direction: column; min-height: 0; }
+.ui-side > .events { flex: 1; }
+.ui-side-panel { overflow: hidden auto; }
+.ui-tabs { display: flex; gap: 2px; padding: var(--s3) var(--s3) 0; background: rgb(from var(--panel) r g b / .78); border-left: 1px solid var(--line); }
+.ui-tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; min-width: 40px; padding: 0 11px; border-radius: 9px; font: var(--t-label); font-size: 13px; color: var(--dim); transition: color var(--quick), background var(--quick), scale 420ms var(--spring); }
+.ui-tabs button:hover { color: var(--text); background: var(--hover); }
+.ui-tabs button:active { scale: .96; }
+.ui-tabs span { display: none; white-space: nowrap; }
+.ui-tabs [aria-selected=true] { flex: 1; color: var(--text); background: var(--dusk-3); }
+.ui-tabs [aria-selected=true] span { display: inline; }
+.ui-tabs [aria-selected=true] .i { color: var(--lamp); }
+.ui-side.tabbed .events > header { padding-top: var(--s4); }

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0a2c"/><stop offset="1" stop-color="#4326a0"/></linearGradient>
+    <radialGradient id="w-glow"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset=".35" stop-color="#ffb870" stop-opacity=".25"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#w-sky)"/>
+  <g fill="#e4dcff"><circle cx="42" cy="38" r="1.400" opacity=".8"/><circle cx="118" cy="66" r="1.100" opacity=".5"/><circle cx="176" cy="28" r="1.500" opacity=".7"/><circle cx="238" cy="58" r="1.100" opacity=".5"/><circle cx="72" cy="96" r="1.200" opacity=".5"/></g>
+  <path d="M0 150 60 128 130 150 205 118 300 150V270H0Z" fill="#1c1256"/>
+  <path d="M296 60 480 22V206H296Z" fill="#2a1d6e"/>
+  <path d="M278 66 480 22V8L278 54Z" fill="#160e45"/>
+  <rect x="372" y="98" width="58" height="108" rx="3" fill="#6b3f9e"/><circle cx="421" cy="156" r="2.600" fill="#ffd9a0"/>
+  <rect x="314" y="104" width="38" height="44" rx="3" fill="#ffd9a0"/><path d="M333 104v44M314 126h38" stroke="#2a1d6e" stroke-width="3"/>
+  <rect y="206" width="480" height="64" fill="#120b3c"/>
+  <path d="M362 206h78l34 64H318Z" fill="#241a63"/>
+  <circle cx="360" cy="92" r="96" fill="url(#w-glow)"/><rect x="355" y="84" width="10" height="15" rx="3" fill="#fff0d4"/>
+  <g class="welcome-cat" fill="#070418">
+    <path d="M150 214c-16-4-22-20-16-36 1-4 6-3 6 1-2 13 2 22 14 25Z"/>
+    <ellipse cx="182" cy="208" rx="36" ry="14"/>
+    <path d="M154 212h9l-3 30h-7ZM168 214h8l1 28h-7ZM194 214h8l-2 28h-7ZM206 210h9l3 32h-7Z"/>
+    <circle cx="222" cy="194" r="13"/><path d="M211 188l1-14 9 7ZM224 182l9-8 1 14Z"/>
+    <circle cx="227" cy="193" r="1.800" fill="#c9acfc"/>
+  </g>
+</svg>

@@ -1,0 +1,3 @@
+export default async (t) => { await t.size(1440, 900); await t.go(); await t.js('localStorage.clear()'); await t.go(); await t.sleep(900); await t.shot('v-grid');
+ await t.click('[data-mode="2"]'); await t.sleep(150); await t.click('#cycle-toggle'); await t.sleep(900); t.check('click during grid animation works', await t.js(`document.getElementById('cycle-toggle').getAttribute('aria-checked')`) === 'true'); await t.shot('v-two');
+ await t.size(820, 560); await t.sleep(600); await t.click('[data-mode="4"]'); await t.sleep(700); await t.shot('v-small'); await t.click('.card .cover'); await t.sleep(1500); await t.click('#shot'); await t.sleep(900); await t.shot('v-small-detail'); };

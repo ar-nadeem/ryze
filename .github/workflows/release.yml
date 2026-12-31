@@ -1,0 +1,72 @@
+# Start it by hand: Actions, Release, Run workflow. Builds for every system
+# and puts the result on the releases page, where the app finds it.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 0.4.0. Empty means the next patch version.
+        type: string
+      notes:
+        description: What is new. Shown in the app. Empty lists the changes.
+        type: string
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: pick
+        env:
+          WANTED: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName' | sed 's/^v//' | sort -V | tail -1)
+          version="${WANTED#v}"
+          if [ -z "$version" ]; then
+            if [ -n "$last" ]; then version="${last%.*}.$((${last##*.} + 1))"
+            else version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1); fi
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$version is not a version like 1.2.3"; exit 1; }
+          newest=$(printf '%s\n' "$last" "$version" | sort -V | tail -1)
+          if [ "$version" = "$last" ] || [ "$newest" != "$version" ]; then echo "::error::$version is not newer than $last"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: ryze-*
+          path: builds
+      - env:
+          VERSION: ${{ needs.version.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$NOTES" ]; then printf '%s\n' "$NOTES" > notes.md
+          else gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="v$VERSION" -f target_commitish="$GITHUB_SHA" --jq .body > notes.md; fi
+          node tools/release.mjs builds out "$VERSION" "$GITHUB_REPOSITORY" notes.md
+          # A draft until every file is there, so the app never sees half a release.
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ryze $VERSION" --notes-file notes.md --draft out/*
+          gh release edit "v$VERSION" --draft=false --latest

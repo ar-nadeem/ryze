@@ -1,0 +1,90 @@
+/* SD card: a day of recordings as a timeline. */
+
+.sdcard { display: flex; flex-direction: column; gap: var(--s3); min-height: 100%; }
+
+/* ---- Camera and day ---- */
+.sdcard-choose { display: flex; align-items: center; gap: var(--s2); }
+.sdcard-choose .ui-select select { max-width: 220px; }
+.sdcard-day { display: flex; align-items: center; height: 40px; padding: 0 2px; border-radius: var(--r-ctl); background: var(--dusk-2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 180ms; }
+.sdcard-day:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sdcard-day input { height: 36px; padding: 0 var(--s1); border: 0; border-radius: 8px; background: none; font: var(--t-label); font-variant-numeric: tabular-nums; }
+.sdcard-day input::-webkit-calendar-picker-indicator { margin-left: 4px; padding: 3px; border-radius: 6px; opacity: .6; transition: opacity var(--quick); }
+.sdcard-day input:hover::-webkit-calendar-picker-indicator { opacity: 1; }
+.sdcard-day input:disabled { opacity: .4; }
+
+/* ---- Picture ---- */
+.sdcard-stage { flex: 1 0 200px; container-type: size; display: grid; place-items: center; }
+.sdcard-frame { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: linear-gradient(160deg, #1f2438, #10131f); box-shadow: 0 0 0 1px var(--line); }
+.sdcard-frame.quiet { background: var(--dusk-1); }
+.sdcard-frame.quiet .sdcard-wait { color: var(--text); }
+.sdcard-frame.quiet .sdcard-wait p { color: var(--dim); }
+.sdcard-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45) saturate(.7); }
+.sdcard-play { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--s3); border-radius: inherit; color: var(--on-video); font: var(--t-label); }
+.sdcard-play:focus-visible { outline-offset: -3px; }
+.sdcard-play i { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(var(--lamp-hi), var(--lamp)); color: var(--lamp-ink); box-shadow: 0 10px 30px -10px rgb(0 0 0 / .8); transition: scale 420ms var(--spring), filter var(--quick); }
+.sdcard-play .i { width: 26px; height: 26px; translate: 1px; }
+.sdcard-play:hover i { scale: 1.06; filter: brightness(1.06); }
+.sdcard-play:active i { scale: .94; }
+.sdcard-play span { padding: 5px 12px; border-radius: 13px; background: rgb(13 16 28 / .72); font-variant-numeric: tabular-nums; }
+.sdcard-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s1); padding: var(--s4); text-align: center; color: var(--on-video); }
+.sdcard-wait .i { width: 28px; height: 28px; margin-bottom: var(--s2); color: var(--lamp); }
+.sdcard-wait b { font: var(--t-label); }
+.sdcard-wait p { font: var(--t-small); color: rgb(238 236 245 / .72); font-variant-numeric: tabular-nums; }
+.sdcard-skeleton { height: 74px; border-radius: 12px; }
+.sdcard-skeleton.bar { width: 320px; height: 32px; }
+.sdcard-skeleton.line { width: 60%; height: 20px; margin: var(--s3) 0; }
+
+/* ---- Buttons ---- */
+.sdcard-bar, .sdcard-moves, .sdcard-marks, .sdcard-zoom { display: flex; align-items: center; gap: var(--s1); }
+.sdcard-bar { justify-content: space-between; gap: var(--s3); }
+.sdcard-marks { gap: var(--s2); }
+.sdcard-step { padding: 0 var(--s2); font-variant-numeric: tabular-nums; }
+.sdcard-clock { min-width: 104px; text-align: center; font: 600 17px/1 var(--display); font-variant-numeric: tabular-nums; }
+
+/* ---- Timeline ---- */
+.sdcard-track { position: relative; height: 74px; border-radius: 12px; background: var(--dusk-1); box-shadow: inset 0 0 0 1px var(--line); touch-action: none; cursor: pointer; }
+.sdcard-ticks { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.sdcard-ticks span { position: absolute; top: 0; bottom: 0; padding-top: 7px; border-left: 1px solid var(--line); font: 500 11.5px/1 var(--body); color: var(--faint); white-space: nowrap; text-indent: 6px; font-variant-numeric: tabular-nums; }
+.sdcard-strip { position: absolute; inset: 26px 0 10px; overflow: hidden; }
+.sdcard-recorded { position: absolute; top: 0; bottom: 0; }
+.sdcard-recorded i { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 4px; background: color-mix(in srgb, var(--lamp) 62%, var(--dusk-1)); }
+.sdcard-later { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, var(--line) 0 2px, transparent 2px 8px); }
+.sdcard-range { position: absolute; top: 22px; bottom: 6px; background: color-mix(in srgb, var(--iris) 34%, transparent); box-shadow: inset 0 0 0 2px var(--iris); border-radius: 6px; pointer-events: none; }
+.sdcard-edge { position: absolute; top: 22px; bottom: 6px; width: 22px; margin-left: -11px; cursor: ew-resize; }
+.sdcard-edge::after { content: ""; position: absolute; inset: 0 7px 0 11px; border-radius: 0 4px 4px 0; background: var(--iris); }
+.sdcard-edge.end::after { inset: 0 11px 0 7px; border-radius: 4px 0 0 4px; }
+.sdcard-edge:hover::after { filter: brightness(1.15); }
+.sdcard-head { position: absolute; top: 18px; bottom: 2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); box-shadow: 0 0 0 1px var(--dusk-1); pointer-events: none; }
+.sdcard-head::before { content: ""; position: absolute; left: 50%; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--text); translate: -50%; }
+.sdcard-pointer { position: absolute; top: 22px; bottom: 6px; width: 1px; background: var(--dim); pointer-events: none; font-style: normal; }
+.sdcard-pointer span { position: absolute; bottom: calc(100% + 26px); left: 0; translate: -50%; padding: 5px 9px; border-radius: 8px; background: var(--dusk-3); box-shadow: var(--float); color: var(--text); font: var(--t-small); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 5; }
+.sdcard-pointer[data-side=start] span { translate: -10px; }
+.sdcard-pointer[data-side=end] span { translate: calc(-100% + 10px); }
+.sdcard-pointer.gap span { color: var(--dim); }
+.sdcard-under { display: flex; align-items: center; gap: var(--s4); min-height: 36px; margin-top: var(--s1); }
+.sdcard-under p { flex: 1; min-width: 0; font: var(--t-small); color: var(--dim); }
+.sdcard-overview { position: relative; flex: 0 1 220px; height: 16px; border-radius: 5px; background: var(--dusk-1); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; touch-action: none; cursor: grab; transition: opacity 200ms; }
+.sdcard-overview:active { cursor: grabbing; }
+.sdcard-overview.off { opacity: 0; visibility: hidden; }
+.sdcard-overview .sdcard-recorded { top: 4px; bottom: 4px; }
+.sdcard-overview .sdcard-recorded i { min-width: 1px; border-radius: 1px; }
+.sdcard-window { position: absolute; top: 0; bottom: 0; min-width: 8px; border-radius: 5px; background: rgb(var(--edge) / .12); box-shadow: inset 0 0 0 1.5px var(--text); }
+.sdcard-zoom output { min-width: 74px; text-align: center; font: var(--t-small); color: var(--dim); font-variant-numeric: tabular-nums; }
+
+.sdcard-part { display: flex; align-items: center; gap: var(--s3); min-height: 32px; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.sdcard-part p { flex: 1; font: var(--t-small); color: var(--dim); }
+.sdcard-part b { margin-right: var(--s2); font: var(--t-small); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---- Saved parts ---- */
+.sdcard-jobs > header { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.sdcard-jobs ul { list-style: none; padding: 0; }
+.sdcard-job { display: flex; align-items: center; gap: var(--s3); min-height: 52px; padding: var(--s1) 0; border-top: 1px solid var(--line); animation: rise 320ms var(--out) both; }
+.sdcard-job > .i { color: var(--dim); }
+.sdcard-job[data-step=done] > .i { color: var(--live); }
+.sdcard-job[data-step=failed] > .i { color: var(--rec); }
+.sdcard-job > div:first-of-type { flex: 1; min-width: 0; }
+.sdcard-job b { display: block; font: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sdcard-job b span { font-weight: 450; color: var(--dim); margin-left: var(--s1); }
+.sdcard-job p { font: var(--t-small); color: var(--dim); font-variant-numeric: tabular-nums; }
+.sdcard-progress { width: clamp(90px, 18vw, 220px); height: 6px; border-radius: 3px; background: var(--dusk-3); overflow: hidden; }
+.sdcard-progress i { display: block; height: 100%; border-radius: 3px; background: var(--lamp); transform-origin: left; transition: scale 900ms linear; }

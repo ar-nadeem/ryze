@@ -1,0 +1,3 @@
+/* Every class starts with the name of the screen. Colours only through tokens. */
+.rooms-wait { width: 160px; height: 20px; }
+.rooms-version { color: var(--dim); }

@@ -1,0 +1,53 @@
+[package]
+name = "ryze"
+version = "0.3.1"
+description = "Live view, recordings and events of your home cameras"
+publish = false
+edition = "2024"
+license = "AGPL-3.0-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+wyze-p2p = { path = "p2p" }
+# `custom-protocol` packs dist/, which ui/build.ps1 makes from ui/, into the program.
+tauri = { version = "2", features = ["custom-protocol", "tray-icon"] }
+tokio = { version = "1", features = ["sync", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+md-5 = "0.10"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4"] }
+webbrowser = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+chrono = "0.4"
+cpal = "0.18.2"
+tauri-plugin-updater = "2"
+dirs = "7"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Data_Xml_Dom",
+    "Foundation",
+    "UI_Notifications",
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+] }
+windows-core = "0.62"
+winreg = "0.55"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+notify-rust = "4"
+rustix = { version = "1", features = ["fs"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tauri-plugin-dialog = "2"
+trash = "5"
+
+[profile.release]
+strip = "debuginfo"

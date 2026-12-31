@@ -1,0 +1,124 @@
+# Builds the installers for Windows, macOS and Linux. Start it by hand to try
+# a build without releasing it; the release workflow uses it too.
+name: Build
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  RUST: 1.101.0
+
+jobs:
+  interface:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/interface
+        with:
+          rust: ${{ env.RUST }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: interface
+          path: dist
+          retention-days: 3
+
+  ffmpeg:
+    strategy:
+      matrix:
+        include:
+          - { target: windows-x86_64, os: ubuntu-24.04, packages: gcc-mingw-w64-x86-64 libz-mingw-w64-dev nasm }
+          - { target: linux-x86_64, os: ubuntu-24.04, packages: zlib1g-dev nasm }
+          - { target: macos-aarch64, os: macos-15 }
+          - { target: macos-x86_64, os: macos-15 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
+        id: cache
+        with:
+          path: vendor/ffmpeg
+          key: ffmpeg-${{ matrix.target }}-${{ hashFiles('tools/build-ffmpeg.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: sudo apt-get update -q && sudo apt-get install -yq $PACKAGES
+      - if: steps.cache.outputs.cache-hit != 'true' && matrix.target == 'macos-x86_64'
+        run: brew install nasm
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: bash tools/build-ffmpeg.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ffmpeg-${{ matrix.target }}
+          path: vendor/ffmpeg
+          retention-days: 3
+
+  app:
+    needs: [interface, ffmpeg]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x86_64, os: windows-2025, triple: x86_64-pc-windows-msvc, bundles: nsis }
+          # The oldest Linux here, so that the app also runs on older ones.
+          - { target: linux-x86_64, os: ubuntu-22.04, triple: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
+          - { target: macos-aarch64, os: macos-15, triple: aarch64-apple-darwin, bundles: 'app,dmg' }
+          - { target: macos-x86_64, os: macos-15, triple: x86_64-apple-darwin, bundles: 'app,dmg' }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TRIPLE: ${{ matrix.triple }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: interface
+          path: dist
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: ffmpeg-${{ matrix.target }}
+          path: vendor/ffmpeg
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libssl-dev patchelf xdg-utils file
+      - run: |
+          rustup toolchain install "$RUST" --profile minimal --target "$TRIPLE"
+          rustup default "$RUST"
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: ${{ matrix.target }}
+      - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+          BUNDLES: ${{ matrix.bundles }}
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo '::error::The secret TAURI_SIGNING_PRIVATE_KEY is missing. The app only accepts signed updates.'; exit 1
+          fi
+          echo '{}' > version.json
+          if [ -n "$VERSION" ]; then echo "{\"version\":\"$VERSION\"}" > version.json; fi
+          npx --yes @tauri-apps/cli@2.13.1 build --target "$TRIPLE" --bundles "$BUNDLES" --config version.json
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ryze-${{ matrix.target }}
+          path: |
+            target/${{ matrix.triple }}/release/bundle/nsis/*
+            target/${{ matrix.triple }}/release/bundle/appimage/*.AppImage*
+            target/${{ matrix.triple }}/release/bundle/deb/*.deb*
+            target/${{ matrix.triple }}/release/bundle/macos/*.tar.gz*
+            target/${{ matrix.triple }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14

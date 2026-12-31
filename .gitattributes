@@ -1,0 +1,10 @@
+* text=auto eol=lf
+p2p/tests/vectors/* -text
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.bin binary
+*.woff2 binary
+*.ico binary
+*.icns binary

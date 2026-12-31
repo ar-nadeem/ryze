@@ -1,0 +1,110 @@
+/* The player. What lies over video keeps its own light-on-dark colours in
+   every theme, because video doesn't change with the theme. */
+.player { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-card); background: #07090f; color: var(--on-video); container: player / inline-size; }
+.player > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.player[data-state=idle] > video { visibility: hidden; }
+
+.screen > .player { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; background: none; }
+.screen:has(> .player[data-state=failed]) > .veil { opacity: 0; }
+/* The page's own waiting signs already say it. */
+.screen:not([data-s=live]) > .player > .player-wait { display: none; }
+
+/* Zoomed in. The pictures that stand in for the video go along with it. */
+.player > video, .screen > canvas, .screen > img { transform-origin: 0 0; transform: translate(var(--zoom-x, 0), var(--zoom-y, 0)) scale(var(--zoom, 1)); }
+.player > video, .screen > canvas { transition: transform 160ms var(--out); }
+.screen > img { transition: opacity 420ms, filter 420ms, transform 160ms var(--out); }
+.player.dragging > video, .screen:has(> .player.dragging) > :is(canvas, img), .screen:has(.player-map .held) > :is(canvas, img), .player:has(.player-map .held) > video { transition: none; }
+.player.zoomed.active > video { cursor: grab; touch-action: none; }
+.player.zoomed.dragging > video { cursor: grabbing; }
+
+.player-map { position: absolute; right: 14px; bottom: 14px; width: 168px; opacity: .92; transition: bottom 200ms var(--out), opacity 200ms; animation: player-map 220ms var(--out) both; }
+@keyframes player-map { from { opacity: 0; scale: .9; } }
+.player:is(.active, :focus-within, [data-state=paused], [data-state=ended]) .player-map { bottom: 58px; opacity: 1; }
+.player:is(.active, :focus-within, [data-state=paused], [data-state=ended]) .player-map.over-line { bottom: 86px; }
+.player-map-picture { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #07090f; box-shadow: 0 0 0 1px rgb(238 236 245 / .28), 0 10px 30px -8px rgb(3 4 12 / .9); cursor: crosshair; touch-action: none; }
+.player-map-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Its shadow darkens all that is not on screen. */
+.player-map-picture i { position: absolute; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--lamp), 0 0 0 400px rgb(7 9 18 / .58); transition: left 160ms var(--out), top 160ms var(--out), width 160ms var(--out), height 160ms var(--out); pointer-events: none; }
+.player.dragging .player-map i, .player-map .held i { transition: none; }
+.player-map-out { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px 0 8px; border-radius: 7px; background: rgb(13 16 28 / .78); color: var(--on-video); font: 600 12px/1 var(--body); font-variant-numeric: tabular-nums; transition: background var(--quick); }
+.player-map-out:hover { background: rgb(60 66 100 / .95); }
+.player-map-out:active { scale: .95; }
+.player-map-out .i { width: 12px; height: 12px; }
+.pip .player-map { display: none; }
+
+.player-labels { position: absolute; left: 14px; top: 14px; display: grid; justify-items: start; gap: 4px; pointer-events: none; font: 550 13px/1.3 var(--body); font-variant-numeric: tabular-nums; }
+.player-labels > * { padding: 3px 9px; border-radius: 7px; background: rgb(13 16 28 / .62); }
+.player-labels b { font-weight: 600; }
+.player-stats { white-space: pre-wrap; font-size: 12px; }
+
+.player-wait { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; animation: player-late 200ms 500ms both; }
+.player-wait .i { width: 34px; height: 34px; filter: drop-shadow(0 1px 6px rgb(0 0 0 / .6)); }
+@keyframes player-late { from { opacity: 0; } }
+.player-problem { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s3); padding: var(--s4); text-align: center; background: rgb(7 9 18 / .72); }
+.player-problem .i { width: 32px; height: 32px; opacity: .8; }
+.player-problem p { max-width: 46ch; }
+
+.player-bar { position: absolute; inset: auto 0 0; padding: 36px 10px 8px; background: linear-gradient(transparent, rgb(7 9 18 / .82)); opacity: 0; transition: opacity 200ms; }
+.player.active .player-bar, .player:focus-within .player-bar, .player[data-state=paused] .player-bar, .player[data-state=ended] .player-bar { opacity: 1; }
+.player[data-state=playing]:not(.active, :focus-within) { cursor: none; }
+.player-row { display: flex; align-items: center; gap: 4px; }
+.player-gap { flex: 1; }
+.player-button, .player-word, .player-talk { height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 9px; color: var(--on-video); font: var(--t-label); font-size: 13px; white-space: nowrap; transition: background var(--quick), opacity var(--quick), color var(--quick), scale 420ms var(--spring); }
+.player-word { padding: 0 10px; }
+.player-button:hover, .player-word:hover, .player-talk:hover { background: rgb(186 198 255 / .18); }
+.player-button:active, .player-word:active { scale: .93; }
+.player-button:disabled { opacity: .4; pointer-events: none; }
+.player-button.busy { opacity: .5; pointer-events: none; }
+.player-time { padding: 0 8px; font: var(--t-label); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.player-time:empty { display: none; }
+.player .ui-slider { --slider-rest: rgb(238 236 245 / .28); --slider-thumb: var(--on-video); }
+
+.player-sound { display: flex; align-items: center; }
+.player-sound .ui-slider { width: 0; opacity: 0; transition: width 260ms var(--out), opacity 160ms, margin 260ms var(--out); }
+.player-sound:hover .ui-slider, .player-sound:focus-within .ui-slider { width: 90px; opacity: 1; margin: 0 8px 0 4px; }
+
+.player-talk { padding: 0 12px 0 10px; touch-action: none; }
+.player-talk.opening { opacity: .75; }
+.player-talk.on { background: rgb(255 99 113 / .28); box-shadow: 0 0 0 calc(var(--level, 0) * 8px) rgb(255 99 113 / .35); }
+
+.player-line { position: relative; display: flex; }
+.player-line .ui-slider { width: 100%; }
+.player-line output { position: absolute; bottom: 24px; translate: -50%; padding: 3px 8px; border-radius: 7px; background: rgb(13 16 28 / .86); font: 550 12px/1.4 var(--body); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+.player-menu { position: relative; }
+.player-choices { position: absolute; right: 0; bottom: calc(100% + 6px); min-width: 190px; max-height: 210px; overflow: hidden auto; padding: 5px; border-radius: 12px; background: rgb(23 27 43 / .96); box-shadow: inset 0 0 0 1px rgb(186 198 255 / .18), 0 24px 60px -12px rgb(3 4 12 / .8); animation: rise 200ms var(--out) both; }
+.player-choices button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; font: var(--t-label); font-size: 13px; text-align: left; transition: background var(--quick); }
+.player-choices button:hover, .player-choices button:focus-visible { background: rgb(186 198 255 / .14); }
+.player-choices small { flex: 1; font: var(--t-small); opacity: .65; }
+.player-choices .i { width: 14px; height: 14px; align-self: center; visibility: hidden; }
+.player-choices [aria-checked=true] .i { visibility: visible; }
+
+/* The page has these buttons below the picture; full screen has no below. */
+.player-only-full { display: none; }
+:fullscreen:not(:root) .player-only-full { display: contents; }
+.screen:fullscreen { width: 100%; height: 100%; border-radius: 0; }
+
+@container player (max-width: 430px) {
+  .player-map { width: 112px; right: 10px; }
+  .player-talk span { display: none; }
+  .player-talk { padding: 0; }
+  .player-sound:hover .ui-slider, .player-sound:focus-within .ui-slider { width: 56px; }
+}
+
+/* The small window that stays on top: the picture, and buttons that come with
+   the mouse. */
+.pip { position: fixed; inset: 0; overflow: hidden; background: #07090f; user-select: none; }
+.pip > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pip > .player { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; background: none; }
+.pip .player-bar, .pip .player-labels { display: none; }
+.pip .player-problem { z-index: 2; padding: 40px 12px 12px; font-size: 13px; pointer-events: none; }
+.pip .player-problem .btn { pointer-events: auto; }
+.pip-cover { position: absolute; inset: 0; cursor: default; }
+.pip:not(.awake) .pip-cover { cursor: none; }
+.pip-corner, .pip-foot { position: absolute; z-index: 3; display: flex; gap: 6px; opacity: 0; transition: opacity 160ms; }
+.pip-corner { top: 8px; right: 8px; }
+.pip-foot { bottom: 8px; left: 8px; }
+.pip.awake :is(.pip-corner, .pip-foot), .pip :is(.pip-corner, .pip-foot):focus-within { opacity: 1; }
+.pip-button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: rgb(13 16 28 / .62); color: var(--on-video); transition: background var(--quick); }
+.pip-button:hover { background: rgb(60 66 100 / .85); }
+.pip-button .i { width: 17px; height: 17px; }
