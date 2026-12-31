@@ -1,54 +1,56 @@
-<p align="center"><img src="icons/128x128@2x.png" width="112" alt=""></p>
+<p align="center"><img src="icons/128x128@2x.png" width="112" alt="Ryze logo"></p>
 
-<h1 align="center">Ryze</h1>
+<h1 align="center">Ryze: a desktop app for Wyze cameras</h1>
 
 <p align="center">
-  Your Wyze cameras, live on your desktop.<br>
-  For Windows, macOS and Linux.
+  Watch your Wyze cams live on your PC or Mac. Record them, and play their SD cards.<br>
+  Free, open source and unofficial. For Windows, macOS and Linux.
 </p>
 
 <p align="center">
   <a href="../../releases/latest">Download</a> ·
+  <a href="#supported-wyze-cameras">Cameras</a> ·
   <a href="#sign-in">Sign in</a> ·
+  <a href="#questions">Questions</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#build-it-yourself">Build</a> ·
   <a href="#contributing">Contribute</a> ·
   <a href="#legal">Legal</a>
 </p>
 
-![All cameras in a grid](docs/cameras.webp)
+![Ryze showing the live view of six Wyze cameras in a grid on the desktop](docs/cameras.webp)
 
 <p align="center"><sub>The app as it is, with made-up camera pictures.</sub></p>
 
-Ryze plays your cameras directly over your own network, so live video does not go through the cloud. It is a native app written in Rust, free and open source.
+**Ryze is a free Wyze camera viewer for your computer.** It shows the live view of all your Wyze cams in one window, records them to your own disk and plays back their SD cards. Live video comes straight from the camera over your own network, not through the cloud. You need no phone, no Android emulator and no camera firmware changes. It is a native app written in Rust.
 
 > [!IMPORTANT]
 > Ryze is an independent, unofficial project. It is not made, endorsed or supported by Wyze Labs, Inc. Please read [Legal](#legal) before you use it.
 
-## What it does
+## Features
 
-**Watch**
-- See all cameras at once, or four, three, two or one at a time.
+**Live view of several cameras**
+- See all your Wyze cameras at once, or four, three, two or one at a time.
 - Save your own views, and let cameras take turns on screen.
 - Scroll to zoom in up to 8×. A small map shows which part you are looking at.
 - Keep a video on top of other windows with picture in picture.
 
-**Record**
-- Record any camera, or take a screenshot.
+**Recording on your computer**
+- Record any camera to your own disk, or take a screenshot.
 - Save the last 10, 30 or 60 seconds after something has happened. Ryze asks after your first sign-in if you want this.
 - Find, play and trim your recordings in the library.
 - Limit the space or age of recordings. Old files go to the trash.
 
-**Look back**
-- Play a camera's SD card on a timeline, and save the part you need.
+**SD card playback and events**
+- Play a Wyze camera's SD card on a timeline, and save the part you need.
 - Browse cloud events, such as people, motion, sounds and alarms. Some cameras keep event videos in a form that Ryze cannot play. You then see only the picture.
 
-**Stay informed**
-- Get desktop notifications, with quiet hours and a switch for each camera.
+**Notifications and two-way talk**
+- Get desktop notifications for motion, people and alarms, with quiet hours and a switch for each camera.
 - Talk through cameras that support it.
 - Find out why a camera shows no picture.
 
-**Make it yours**
+**Themes and keyboard**
 - Choose from light and dark themes, and an accent colour.
 - Use the keyboard for almost everything. All keys are listed under *Settings, Keyboard shortcuts*.
 
@@ -56,12 +58,26 @@ What works depends on the camera: not every model can talk, play its SD card or 
 
 | | |
 | --- | --- |
-| ![One camera, zoomed in, with a small map in the corner](docs/camera.webp) | ![Playing the SD card of a camera on a timeline](docs/sdcard.webp) |
+| ![Live view of one Wyze camera, zoomed in, with cloud events beside it](docs/camera.webp) | ![Wyze SD card playback on a timeline in Ryze](docs/sdcard.webp) |
 | **One camera.** Zoom in, record, and see what happened. | **SD card.** Go through the day and save a part. |
 
-![Making a view from four cameras](docs/view-editor.webp)
+![Making a view of four Wyze cameras](docs/view-editor.webp)
 
-## Install
+## Supported Wyze cameras
+
+Ryze knows these models:
+
+| Type | Models |
+| --- | --- |
+| Wyze Cam | v1, v2, v3, v3 Pro, v4 |
+| Wyze Cam Pan | Pan, Pan v2, Pan v3, Pan Pro |
+| Wyze Cam Outdoor | Outdoor, Outdoor v2 |
+| Wyze Cam OG | OG, OG Telephoto |
+| Wyze Video Doorbell | Doorbell, Doorbell v2, Doorbell Pro |
+
+Not every model has been tested, and they don't all do the same. If yours doesn't work well, please [tell us](../../issues).
+
+## Install Ryze on Windows, Mac or Linux
 
 Download the file for your system from [Releases](../../releases/latest):
 
@@ -103,6 +119,26 @@ You need your Wyze account and an API key of your own.
 - **Analytics:** there are none, and Ryze has no server of its own.
 
 Turn on *Local network only* to keep Ryze off the internet. Cloud events and updates are then not available.
+
+## Questions
+
+**Is there a Wyze app for PC or Mac?**
+Ryze is an unofficial one. It runs on Windows 10 and 11, macOS 12 or later and Linux, and shows your Wyze cameras without a phone or an emulator.
+
+**Can I watch several Wyze cameras at once?**
+Yes. Show all of them in a grid, or four, three, two or one at a time, also in full screen.
+
+**Can I record a Wyze camera to my computer?**
+Yes. Recordings are normal video files in a folder you choose.
+
+**Can I watch the SD card without taking it out of the camera?**
+Yes, on models that support it. Ryze plays the card over your network and saves the part you choose.
+
+**Do my cameras have to be on the same network?**
+Yes, live video needs your computer to reach the camera directly.
+
+**Do I need to change the firmware of my cameras?**
+No. Ryze works with the firmware they already have.
 
 ## Build it yourself
 
